@@ -52,7 +52,7 @@ Campaign A/B tests use the `*_ab_test*` tools. Select a winner or change a runni
 
 ### Templates and transactional email
 
-- Templates: `list_templates`, `get_template`, `create_template`, `update_template`. Conditional content needs block JSON (`get_email_block_schema`), not raw HTML.
+- Templates: `list_templates`, `get_template`, `create_template`, `update_template`. Conditional content needs block JSON (`get_email_block_schema`), not raw HTML. Preview unsaved block JSON or HTML without creating or updating a template by passing `blocks` or `html` to `render_email`.
 - Product grids: a repeat block's children are one product's layout. Choose which products show with its `productSource` (`excludePurchased: true` hides what the recipient bought, hand-picked lists included), never with one conditional copy of the card per product inside the children.
 - Transactional email: `list_transactional_emails` and `send_email`. Pass one stable idempotency key per logical email and keep the returned `emailSendId`. Queued does not mean delivered; check with `get_email_send`.
 
