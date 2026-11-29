@@ -1693,20 +1693,25 @@ Treat these requested workflows as unsupported in the CLI even though related no
 ## Background subscriber operations
 
 - `sequenzy subscribers operations start --kind add_tags --tag vip --audience-json @audience.json --request-key KEY --json`
+- `sequenzy subscribers operations start --kind update_attributes --attrs-json '{"7_day_usage":0}' --only-if-missing --audience-json @audience.json --request-key KEY --json`
 - `sequenzy subscribers operations list --json`
 - `sequenzy subscribers operations get ID --json`
 - `sequenzy subscribers operations cancel ID --json`
 
 Every command supports `--company ID`. Start accepts `--audience-json` (inline
-JSON or `@file`), `--tag` and optional `--trigger-automations`. Omit the audience
-for all contacts. Supply a stable request key, or retain the CLI-generated key
-printed to stderr before the request. Retry identical inputs with that key
-after an uncertain response.
+JSON or `@file`), `--tag` (for `add_tags`), `--attr key=value` / `--attrs-json`
+(for `update_attributes`, supporting JSON types and `null` to clear),
+`--only-if-missing` (for `update_attributes`, skips existing non-empty values;
+cannot combine with `null`) and optional `--trigger-automations`. Omit the
+audience for all contacts. Supply a stable request key, or retain the
+CLI-generated key printed to stderr before the request. Retry identical inputs
+with that key after an uncertain response.
 
 MCP equivalents: `start_subscriber_operation`, `list_subscriber_operations`,
 `get_subscriber_operation` and `cancel_subscriber_operation`. Start requires
-`kind: "add_tags"`, `tags` and `requestKey`; optional `audience` and
-`triggerAutomations` match the API contract.
+`requestKey` and either `kind: "add_tags"` with `tags` or
+`kind: "update_attributes"` with `attributes` (and optional `onlyIfMissing`);
+optional `audience` and `triggerAutomations` match the API contract.
 
 ## Saved email components
 
