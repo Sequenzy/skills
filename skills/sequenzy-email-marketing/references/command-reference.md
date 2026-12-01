@@ -739,6 +739,7 @@ sequenzy campaigns update camp_123 --blocks-file ./campaign-v2-blocks.json
 sequenzy campaigns update camp_123 --reply-to support@example.com
 sequenzy campaigns update camp_123 --reply-profile reply_123
 sequenzy campaigns audience camp_123
+sequenzy campaigns save-segment camp_123 --name "Pro launch cohort"
 sequenzy campaigns render camp_123 --out preview.html
 sequenzy campaigns render camp_123 --subscriber sub_123 --out -
 sequenzy campaigns check camp_123
@@ -763,6 +764,7 @@ Behavior:
 - `campaigns list`: `GET /api/v1/campaigns`, optionally with `?status=...` and `?label=...`; results are paginated (default page size 50, `--limit` capped at 100), page with `--offset`
 - `campaigns get`: `GET /api/v1/campaigns/:id`
 - `campaigns audience`: `GET /api/v1/campaigns/:id/audience`; resolves list and segment names, recomputes the recipient count at read time, and warns when targeting is unset (scheduling then sends to every active subscriber)
+- `campaigns save-segment`: `POST /api/v1/campaigns/:id/save-segment`; saves a campaign's non-trivial audience rules as a reusable dynamic segment (`--name`, `--description`; refuses trivial all/single-list/single-segment audiences and non-invertible exclusions; omits manual contact adjustments)
 - `campaigns render`: `GET /api/v1/campaigns/:id/render`; renders the email exactly as it would be sent. Personalize with `--subscriber <id>` or `--email <addr>` (plus `--first-name`, `--attr`, `--attrs-json`, `--var`, `--vars-json`), force a locale with `--locale`, apply auto-UTM with `--tracking`, pick an A/B variant with `--variant`, and write with `--out <file|->`. Unresolved merge tags are listed in the summary; per-send click redirects and the open pixel are added at send time, so they never appear in a render
 - `campaigns check`: `POST /api/v1/campaigns/:id/check`; read-only pre-send check of the saved content: the editor's email checker rules plus live verification of every link and image. Each link gets a status (`ok`, `broken`, `invalid`, `server_error`, `unreachable`, `restricted`, `personalized`, `not_checked`); `restricted` means the site refused an automated check and may work in a browser; `invalid` includes links a rule already proved unusable (localhost, missing https://). Issues carry `severity`, a stable `rule` (e.g. `links.broken`, `links.missing-scheme`, `content.placeholder-text`) and `blockId`. `--no-links` skips network requests; `--fail-on error|warning` exits 1 when issues reach that severity. Links in every A/B variant and translation are checked unless `--variant` or `--locale` pins one. Personalization flags match `render`. Sender settings are not checked
 - `campaigns create`: `POST /api/v1/campaigns`
@@ -825,7 +827,7 @@ MCP parity:
 - `create_campaign` and `update_campaign` accept `attachments`: up to 10 items of `filename` plus Base64 `content` (with optional `contentType`) or a public `path`; `null` or `[]` on update removes them; `get_campaign` reports them as `{ filename, path }`
 - every API, CLI `--json` and MCP response lists request fields the API ignored as `ignoredFields` (`[{ path, reason }]`); a listed field had no effect, so fix its name or drop it. Human CLI output prints them as a warning
 - `cancel_campaign`, `unschedule_campaign`, `pause_campaign`, `resume_campaign` (optional `spreadOverHours`), `delete_campaign`, and `duplicate_campaign` (optional `mode` and `variantId`) mirror the lifecycle commands
-- `get_campaign_audience`, `render_email`, `check_email`, and `resend_campaign_to_non_openers` mirror `audience`, `render`, `check`, and `resend-to-non-openers` (`check_email` also covers sequence steps and templates; pass `links: false` for a rules-only check)
+- `get_campaign_audience`, `save_campaign_audience_as_segment`, `render_email`, `check_email`, and `resend_campaign_to_non_openers` mirror `audience`, `save-segment`, `render`, `check`, and `resend-to-non-openers` (`check_email` also covers sequence steps and templates; pass `links: false` for a rules-only check)
 - `replyTo` and `replyProfileId` are mutually exclusive
 - MCP rejects calls that omit all update fields before hitting the API
 - MCP rejects unsupported extra update fields before hitting the API

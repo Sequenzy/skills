@@ -30,7 +30,7 @@ Marketers can manage marketing content, subscribers, campaigns and sequences, in
 - A contact's status is active, not_subscribed, unsubscribed or bounced. A not_subscribed contact never opted in to marketing email and never unsubscribed (for example a shopper who started a checkout): campaigns skip them, and a sequence emails them only when its `sendToNotSubscribed` setting is on (`get_sequence` shows it; `update_sequence` changes it), and never when the sequence only enrolls active subscribers. `update_subscriber` refuses `not_subscribed` for a contact who is unsubscribed or bounced.
 - For bulk work, use `create_subscriber_import`, `add_subscribers_to_list`, `bulk_add_subscriber_tags` or `start_subscriber_operation`, and report counts and failures from the result.
 - If `get_subscriber_import` returns `listQuality` (`needs_cleaning`), the list has too many addresses that don't exist or look risky and nothing was imported: relay its message and suggest cleaning the list (`listQuality.cleaningUrl`) and importing it again.
-- Build segments with `create_segment`; check the size with `get_segment_count` before using one as an audience.
+- Build segments with `create_segment` (event filters also accept optional `propertyFilters` to match properties inside the event payload); check the size with `get_segment_count` before using one as an audience.
 - "Why did this person stop getting email?": check `get_subscriber` (status, unsubscribes), `list_recipient_suppressions` (bounces and complaints) and `get_subscriber_activity`. Remove a suppression only when the user confirms the address is valid again.
 
 ### Campaigns
@@ -39,7 +39,7 @@ Marketers can manage marketing content, subscribers, campaigns and sequences, in
 2. Review with `render_email` and run `check_email`. Fix every `error` issue, especially `links.broken`; `restricted` links only refused an automated check and need a manual look.
 3. Confirm the audience with `get_campaign_audience` and send a test with `send_test_email`. A test is a real email that is queued, not proof of delivery; check it with `get_email_send`.
 4. Schedule with `schedule_campaign` only after the user approves the content, audience and time. There is no "send now": schedule a time a few minutes ahead. `unschedule_campaign`, `pause_campaign` and `cancel_campaign` stop it. To fix a mistake in a campaign that is already sending, call `pause_campaign`, then `update_campaign` with only content fields (`subject`, `previewText`, `html`, `blocks`, `emailPreset`), then `resume_campaign`: recipients not yet sent it get the fix, and emails already sent do not change. Translations are sent as saved, so update them too when the response warns about them.
-5. Report results with `get_campaign_stats` and `get_link_click_stats`.
+5. Report results with `get_campaign_stats` and `get_link_click_stats`. To reuse a campaign's non-trivial audience rules (custom filters, combined lists/segments, or invertible exclusions), save them as a dynamic segment with `save_campaign_audience_as_segment`.
 
 Campaign A/B tests use the `*_ab_test*` tools. Select a winner or change a running test only when the user asks.
 

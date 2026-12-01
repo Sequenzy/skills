@@ -233,7 +233,7 @@ Guidance:
 - `lists update` changes name, description, or visibility; `lists remove-subscribers` only removes memberships, while `lists delete` removes the whole list and all of its memberships (subscribers themselves are kept)
 - `segments update` replaces the filter set; run `segments count` afterwards to confirm the new size
 - use Stripe product IDs, not product names
-- use `--filter-json` when the user needs a non-Stripe, mixed, nested, custom event, or saved-segment payload
+- use `--filter-json` when the user needs a non-Stripe, mixed, nested, custom event (including optional `propertyFilters` on event payloads, such as `[{"field":"event","operator":"is_not","value":"saas.purchase:all","propertyFilters":[{"path":"plan","operator":"equals","value":"pro"}]}]`), or saved-segment payload
 - use `--match any` when the segment should match any top-level filter instead of all filters
 - phone filters: `phoneCountry` takes `is`/`is_not` with ISO codes (`GB`, or `US,CA` for any of several); `phone` takes `starts_with`/`not_starts_with` with a country code or longer prefix (`+44`, `+1 415`) and `contains`/`not_contains` with digits, besides `is_not_empty`/`is_empty`; all of them only match contacts that have a phone
 - `segments count` is the quickest way to preview impact before using a segment in a campaign
