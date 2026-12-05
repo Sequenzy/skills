@@ -8,7 +8,7 @@
       "name": "sequenzy",
       "source": {
         "source": "local",
-        "path": "./plugins/sequenzy"
+        "path": "./plugins/sequenzy-portable"
       },
       "policy": {
         "installation": "AVAILABLE",

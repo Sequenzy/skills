@@ -70,7 +70,7 @@ The hosted MCP server uses OAuth. Grok Build opens the Sequenzy authorization fl
 
 ## Codex plugin
 
-The [`plugins/sequenzy`](plugins/sequenzy) folder installs in Codex and the ChatGPT desktop app with the email-marketing skill and the hosted MCP server:
+The [`plugins/sequenzy-portable`](plugins/sequenzy-portable) folder installs in Codex and the ChatGPT desktop app with the email-marketing skill and the hosted MCP server:
 
 ```bash
 codex plugin marketplace add Sequenzy/skills
@@ -157,8 +157,9 @@ This repo includes a machine-readable discovery file at [`.well-known/skills/ind
 .grok-plugin/plugin.json
 .mcp.json
 .well-known/skills/index.json
-plugins/sequenzy/      Claude, Codex and Hermes Agent plugin
-powers/sequenzy/       Kiro power
+plugins/sequenzy/          Claude plugin
+plugins/sequenzy-portable/ Codex and Hermes Agent plugin
+powers/sequenzy/           Kiro power
   plugin.json
   mcp.json
   skills/sequenzy-email-marketing/SKILL.md

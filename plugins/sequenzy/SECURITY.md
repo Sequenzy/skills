@@ -16,4 +16,4 @@ Please don't open a public GitHub issue for a vulnerability and don't test again
 
 ## Scope
 
-In scope: the files in this plugin folder, the hosted MCP server at `api.sequenzy.com`, and its OAuth sign-in. Out of scope: third-party tools the plugin uses, such as `mcp-remote` or the agent host itself; report those to their maintainers.
+In scope: the files in this plugin folder, the hosted MCP server at `api.sequenzy.com`, and its OAuth sign-in. Out of scope: the agent host itself; report issues there to its maintainers.
