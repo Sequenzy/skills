@@ -384,6 +384,15 @@ Preferred fallback for unsupported campaign workflows:
 - use the dashboard
 - use direct API calls only if the task explicitly allows it and the relevant API is available
 
+## "Publish campaigns to a public archive"
+
+1. Check the archive with `sequenzy public-archive get` (MCP `get_public_archive`). If `enabled` is false, turn it on with `sequenzy public-archive update --enable` (MCP `update_public_archive` with `enabled: true`); this needs owner or admin access.
+2. Publish each sent issue with `sequenzy campaigns publish <campaign-id>` (MCP `publish_campaign_to_archive`). Sent email campaigns with a send date only; a campaign imported with `status: sent` and a past `sentAt` is listed under its original date.
+3. Report `archiveUrl` and `archiveLive`. `archiveLive: false` means the workspace archive is still off. Pages are CDN-cached for up to 60 seconds.
+4. To hide an issue, run `sequenzy campaigns unpublish <campaign-id>`. Its URL is kept, so publishing again restores it. Turning the archive off hides every issue and keeps the address.
+
+Archive pages render like share links (sample contact, no tracking) without the automatic unsubscribe footer, and send `X-Robots-Tag: noindex`. Only publish what the user wants public.
+
 ## "Stop a campaign that is scheduled or already sending"
 
 Use:
