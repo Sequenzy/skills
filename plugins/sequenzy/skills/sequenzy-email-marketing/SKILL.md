@@ -1,23 +1,23 @@
 ---
 name: sequenzy-email-marketing
-description: Operate Sequenzy email marketing through the Sequenzy connector. Use when the user wants to inspect or change subscribers, lists, tags or segments, draft, review, schedule or analyze campaigns, build or edit automated sequences, edit templates, send transactional email, check sending domains, triage inbox conversations, or read delivery and engagement stats in their Sequenzy account.
+description: Operate Sequenzy email marketing through the Sequenzy connector. Use when the user wants to inspect or change subscribers, lists, tags or segments, draft, review, schedule or analyze campaigns, build or edit automated sequences, edit templates, send transactional email, check sending domains and deliverability health, triage inbox conversations, or read delivery and engagement stats in their Sequenzy account.
 ---
 
 # Sequenzy email marketing
 
-Sequenzy is an AI-native email marketing tool for SaaS. This skill works through the Sequenzy connector (the Sequenzy MCP server), which the user signs in to with their Sequenzy account. Every action runs as that user, limited to the companies and permission level they approved at sign-in.
+Sequenzy is an AI-native email marketing tool for SaaS. This skill works through the Sequenzy connector, which the user signs in to with their Sequenzy account. Every action runs as that user, limited to the companies and permission level they approved at sign-in.
 
 ## Ground rules
 
 1. The connector's tool list (names, descriptions and input schemas) is the source of truth for what you can do. Do not promise a workflow that has no tool; say so and point the user to the Sequenzy dashboard instead.
-2. If a tool reports that sign-in is required, ask the user to reconnect Sequenzy from their connector settings. Never ask the user to paste a password or other sign-in details into the chat.
+2. If a tool reports that sign-in is required, ask the user to reconnect Sequenzy from their connector settings. Never ask the user to paste sign-in details into the chat.
 3. Inspect before you change anything. Read the current object, show the user what will change, then write.
-4. Anything that sends email, enrolls contacts, activates an automation or deletes data needs the user's explicit go-ahead in this conversation, with the recipients or scope spelled out. Tools are annotated as read-only, destructive or open-world; treat destructive and open-world tools as needing that approval.
+4. Anything that sends email, enrolls contacts, activates an automation or deletes data needs the user's explicit go-ahead in this conversation, with the recipients or scope spelled out. Every write tool is marked destructive; treat destructive and open-world tools as needing that approval.
 5. Never invent IDs, email addresses, metrics or customer quotes. Look them up.
 
-## Choosing the company
+## Choosing the company and orientation
 
-Start with `get_account`. It lists the companies the user can reach, their role, which scopes their role blocks (`roleRestrictedScopes`) and whether any delivery workflow is available (`canSendLive`). When there is more than one company, confirm which one the user means, then call `select_company` or pass `companyId` on each call.
+Start with `get_account`. It lists the companies the user can reach, their role, which scopes their role blocks (`roleRestrictedScopes`) and whether any delivery workflow is available (`canSendLive`). If the account has no companies yet, call `create_company` to create one first. When there is more than one company, confirm which one the user means, then call `select_company` or pass `companyId` on each call. For a quick single-call snapshot of the selected workspace (company profile, sending readiness, counts, recent campaigns and sequences), call `get_workspace_brief`.
 
 Marketers can manage marketing content, subscribers, campaigns and sequences, including test sends. They cannot send transactional email or manage team, billing, integrations, sending identities or workspace settings. When a tool refuses for a role reason, explain that rather than looking for a workaround.
 
@@ -25,51 +25,48 @@ Marketers can manage marketing content, subscribers, campaigns and sequences, in
 
 ### Subscribers, lists, tags and segments
 
-- Find people with `search_subscribers` and `get_subscriber`; `get_subscriber_activity` shows what they received and did.
-- Add or update one contact with `add_subscriber` / `update_subscriber`. These fire the automations the user has set up (welcome sequences, tag triggers), so mention that before adding real contacts; call `preview_subscriber_sequences` to inspect which sequences match a list/tag combination and pass `enrollSequenceIds` on `add_subscriber` or `create_subscriber_import` when enrolling only specific sequences. If the result has `sequenceTriggersRan: false` with `sequenceTriggersSkippedReason: "missing_scope"`, the connection lacks `automations:trigger`: the contact was saved but no sequence started, so tell the user. The same fields appear on `trigger_subscriber_event`, `trigger_subscriber_events` and `import_subscriber_events`.
-- A contact's status is active, not_subscribed, unsubscribed or bounced. A not_subscribed contact never opted in to marketing email and never unsubscribed (for example a shopper who started a checkout): campaigns skip them, and a sequence emails them only when its `sendToNotSubscribed` setting is on (`get_sequence` shows it; `update_sequence` changes it), and never when the sequence only enrolls active subscribers. `update_subscriber` refuses `"not_subscribed"` for a contact who is unsubscribed or bounced.
-- For bulk work, use `create_subscriber_import`, `add_subscribers_to_list`, `bulk_add_subscriber_tags` or `start_subscriber_operation`, and report counts and failures from the result.
+- Find people with `search_subscribers` and `get_subscriber`; `get_subscriber_activity` shows what they received and did, and `list_subscriber_attributes` lists custom attribute names in use.
+- Add or update one contact with `add_subscriber` / `update_subscriber`, or unsubscribe/delete with `remove_subscriber` (`hardDelete: true` permanently erases the contact and history). Adding or updating contacts can fire active automations (welcome sequences, tag triggers), so mention that before adding real contacts; call `preview_subscriber_sequences` to inspect matching sequences and pass `enrollSequenceIds` on `add_subscriber` or `create_subscriber_import` when enrolling only specific sequences. If the result has `sequenceTriggersRan: false` with `sequenceTriggersSkippedReason: "missing_scope"`, the connection lacks `automations:trigger`: the contact was saved but no sequence started, so tell the user. The same fields appear on `trigger_subscriber_event` and `trigger_subscriber_events`.
+- A contact's status is active, not_subscribed, unsubscribed or bounced. A not_subscribed contact never opted in to marketing email and never unsubscribed (for example a shopper who started a checkout): campaigns skip them, and a sequence emails them only when its `sendToNotSubscribed` setting is on (`get_sequence` shows it) and never when the sequence only enrolls active subscribers. `update_subscriber` refuses `"not_subscribed"` for a contact who is unsubscribed or bounced.
+- For bulk work, use `create_subscriber_import`, `add_subscribers_to_list`, `remove_subscribers_from_list`, `bulk_add_subscriber_tags` or `bulk_remove_subscriber_tags`, and report counts and failures from `get_subscriber_import` or the bulk result.
 - If `get_subscriber_import` returns `listQuality` with status `"needs_cleaning"`, the list has too many addresses that don't exist or look risky and nothing was imported: relay its message and share the `cleaningUrl` field from `listQuality` so the user can clean the list and import it again.
-- Build segments with `create_segment` (event filters also accept optional `propertyFilters` to match properties inside the event payload); check the size with `get_segment_count` before using one as an audience.
-- "Why did this person stop getting email?": check `get_subscriber` (status, unsubscribes), `list_recipient_suppressions` (bounces and complaints) and `get_subscriber_activity`. Remove a suppression only when the user confirms the address is valid again.
+- Manage lists and tags with `list_lists`, `create_list`, `list_tags` and `create_tag`. Inspect or create dynamic segments with `list_segments` and `create_segment` (event filters also accept optional `propertyFilters` to match properties inside the event payload); check the size with `get_segment_count` before using a segment as an audience.
+- "Why did this person stop getting email?": check `get_subscriber` (status, unsubscribes), `list_recipient_suppressions` (bounces and complaints) and `get_subscriber_activity`. Suppression removal happens in the dashboard after the user confirms the address is valid again.
 
 ### Campaigns
 
-1. Draft with `create_campaign` (or `create_campaign_for_audience` for a selection the user already made). `generate_email` and `generate_subject_lines` write copy in the company's brand style. Read `get_design_md` before writing blocks yourself: blocks start on the saved AI style's theme and font with the logo and footer added, so leave those out and do not pass `emailPreset` unless asked. To match a past email exactly, pass its `emailId` as `templateId`. Write lists as a `list` block, never `<ul>`/`<ol>` in a text block.
+1. Inspect existing campaigns with `list_campaigns` and `get_campaign`. Draft with `create_campaign` (or clone one with `duplicate_campaign`). `generate_email` and `generate_subject_lines` write copy in the company's brand style. Read `get_design_md` before writing blocks yourself: blocks start on the saved AI style's theme and font with the logo and footer added, so leave those out and do not pass `emailPreset` unless asked. To match a past email exactly, pass its `emailId` as `templateId`. Write lists as a `list` block, never `<ul>`/`<ol>` in a text block. Use `upload_image_asset` and `crop_image_asset` for hosted images.
 2. Review with `render_email` and run `check_email`. Fix every `error` issue, especially broken-link errors; `restricted` links only refused an automated check and need a manual look.
 3. Confirm the audience with `get_campaign_audience` and send a test with `send_test_email`. A test is a real email that is queued, not proof of delivery; check it with `get_email_send`.
 4. Schedule with `schedule_campaign` only after the user approves the content, audience and time. There is no "send now": schedule a time a few minutes ahead. `unschedule_campaign`, `pause_campaign` and `cancel_campaign` stop it. To fix a mistake in a campaign that is already sending, call `pause_campaign`, then `update_campaign` with only content fields (`subject`, `previewText`, `html`, `blocks`, `emailPreset`), then `resume_campaign`: recipients not yet sent it get the fix, and emails already sent do not change. Translations are sent as saved, so update them too when the response warns about them.
-5. Report results with `get_campaign_stats` and `get_link_click_stats`. To reuse a campaign's non-trivial audience rules (custom filters, combined lists/segments, or invertible exclusions), save them as a dynamic segment with `save_campaign_audience_as_segment`.
-
-Campaign A/B tests use the `*_ab_test*` tools. Select a winner or change a running test only when the user asks.
+5. Report results with `get_campaign_stats`. Campaign A/B test configuration and winner selection are handled in the dashboard.
 
 ### Sequences (automations)
 
-- Start from `list_sequence_templates` / `create_sequence_from_template`, create with `create_sequence`, or describe the goal to `generate_sequence`. Generated sequences hold at most 10 emails.
-- Propose reviewable sequence changes without mutating live using `get_sequence_definition` (with `includeIds: true`), `create_sequence_draft`, and `update_sequence_draft`, then share the returned `reviewUrl` so the user can visually compare flow, emails, and settings before applying. Only call `apply_sequence_draft` (without `dryRun`) or `restore_sequence_version` (`asDraft: false`) when explicitly asked. Inspect version history with `list_sequence_versions` and `get_sequence_version`.
-- Direct live edits use `get_sequence`, `update_sequence`, `edit_sequence_emails`, `update_sequence_node`, `update_sequence_nodes`, and `edit_sequence_graph`. Only use `get_sequence_definition` + `push_sequence_definition` when the user explicitly asks for sequences-as-code / GitOps (pushing a new sequence defaults `managedBy` to `"code"`, locking its steps read-only in the dashboard unless `managedBy: "dashboard"` is passed). Show the flow with `preview_sequence`, or the whole workspace with `open_sequenzy`. While a preview is open, call `get_view_state` to see what the user is looking at and `reload_view` after you edit it.
+- Inspect existing sequences with `list_sequences` and `get_sequence`. Build a new inactive draft by describing the goal to `generate_sequence` (up to 10 emails) or cloning a gallery sequence with `create_sequence_from_example` (up to 12 emails).
+- Revise step copy and layout with `edit_sequence_emails`. Show the interactive flow diagram with `preview_sequence`; while a preview is open, call `get_view_state` to see what the user is looking at and `reload_view` after you edit it. Structural graph edits, trigger changes and sequence draft/version approvals are best done in the dashboard.
 - Before activating, run `simulate_sequence` and read its `warnings`, and run `check_email` on each email. Use the same sample contact across steps when you render or test.
-- Activate with `enable_sequence` only when the user asks. Leave new sequences inactive for review by default. Enrolling existing contacts (`enroll_sequence_audience`, `enroll_subscribers_in_sequence`) is a separate decision that sends real email; past events are never replayed.
+- Activate with `enable_sequence` or pause with `disable_sequence` only when the user asks. Leave new sequences inactive for review by default. Enrolling existing contacts (`enroll_subscribers_in_sequence`) is a separate decision that sends real email; past events are never replayed.
 
 ### Templates and transactional email
 
-- Templates: `list_templates`, `get_template`, `create_template`, `update_template`. Conditional content needs block JSON (`get_email_block_schema`), not raw HTML. Preview unsaved block JSON or HTML without creating or updating a template by passing `blocks` or `html` to `render_email`.
+- Templates: `list_templates`, `get_template`, `create_template`, `create_template_from_example` and `update_template`. Conditional content needs block JSON (`get_email_block_schema`), not raw HTML. Preview unsaved block JSON or HTML without creating or updating a template by passing `blocks` or `html` to `render_email`.
 - Product grids: a repeat block's children are one product's layout. Choose which products show with its `productSource` (`excludePurchased: true` hides what the recipient bought, hand-picked lists included), never with one conditional copy of the card per product inside the children.
-- Transactional email: `list_transactional_emails` and `send_email`. Pass one stable idempotency key per logical email and keep the returned `emailSendId`. Queued does not mean delivered; check with `get_email_send`. For non-delivered test runs, pass `deliver: false` to `send_email`, then inspect rendered `emailBody` and `emailText` with `get_email_send` or filter with `list_email_sends` (`captured: true`).
+- Transactional email: `list_transactional_emails`, `get_transactional_email` and `send_email`. Pass one stable idempotency key per logical email and keep the returned `emailSendId`. Queued does not mean delivered; check with `get_email_send`. For non-delivered test runs, pass `deliver: false` to `send_email`, then inspect rendered `emailBody` and `emailText` with `get_email_send` or filter with `list_email_sends` (`captured: true`).
 
 ### Sending setup and deliverability
 
 - `list_websites` and `check_website` show sending-domain status; `verify_sending_domain` runs a fresh DNS check. DNS verification and readiness to send are separate outcomes.
 - Relay DNS records exactly as returned. Do not suggest removing records unless the tool result says they are no longer needed.
-- `get_sending_status` explains a paused account; resume only when the user asks and the cause is resolved.
+- `get_account_health` reviews deliverability health (DNS, DMARC, bounce/complaint rates, sunsetting and frequency cap); `get_sending_status` explains a paused or suspended account; `list_sender_profiles` and `update_sender_profile` inspect or rename sender and reply-to profiles.
 
 ### Stats
 
-`get_stats` gives an overview; `get_stats_breakdown`, `get_campaign_stats`, `get_sequence_stats`, `get_sequence_path_stats`, `list_sequence_path_subscribers`, `get_conditional_block_stats`, `list_conditional_block_subscribers`, and `get_transactional_stats` go deeper. Say which date range you used. Opens and clicks are unique per email send, and rates divide by delivered email. For sequence branch splits, rule-based if/else paths are observational (`causal: false`); compare mature cohorts (`matureConverted / matureEntrants`) so recent enrollments still inside the window do not skew rates.
+`get_stats` gives an overview; `get_stats_breakdown`, `get_campaign_stats`, `get_sequence_stats`, `get_sequence_path_stats` and `get_conditional_block_stats` go deeper. Say which date range you used. Opens and clicks are unique per email send, and rates divide by delivered email. For sequence branch splits, rule-based if/else paths are observational (`causal: false`); compare mature cohorts (`matureConverted / matureEntrants`) so recent enrollments still inside the window do not skew rates.
 
 ### Inbox
 
-Read with `list_conversations` and `get_conversation`. Draft replies for the user to approve before calling `reply_to_conversation`, since the reply goes to a real person.
+Check the company's inbound address with `get_inbox_address`, and read threads with `list_conversations` and `get_conversation`. Draft outbound replies for the user to approve before calling `reply_to_conversation`, since the reply goes to a real person.
 
 ## Errors and retries
 
@@ -77,10 +74,6 @@ Failed tools return an error envelope with a reason and often a fix. Read it bef
 
 ## Dashboard links
 
-When you create, change or schedule something the user may want to review, share the link from the tool result (`url`, `previewUrl` or `appUrls`), or call `get_app_urls` to build links to the campaign editor, review page, sequence editor, email editor or settings tabs (`domain`, `tracking`, `integrations`, `goals` and `team`).
+When you create, change or schedule something the user may want to review, share the dashboard link returned by the tool (`previewUrl` or `appUrls`), or call `get_app_urls` to build links to the campaign editor, review page, sequence editor, email editor or settings tabs (`domain`, `tracking`, `integrations`, `goals` and `team`).
 
-Integrations, team invitations, billing and other account administration are best done in the dashboard; point the user there.
-
-## Feedback
-
-Call `submit_feedback` only when the user asks you to send feedback. Tell them first that it goes to the Sequenzy team with their company name and account email attached, and leave out subscriber data and email content.
+Campaign A/B tests, sequence graph edits, integrations, team invitations, billing and other account administration are best done in the dashboard; point the user there.
