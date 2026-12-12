@@ -43,6 +43,7 @@ Marketers can manage marketing content, subscribers, campaigns and sequences, in
 
 ### Sequences (automations)
 
+- In the dashboard sequence builder, choose **Branch** and **Trigger data**. Use `subscription[0].event` for the first subscription or `subscription[].event` for any subscription. Check the first matching path in **Webhook sample**. Give each recognized value its own tag actions and leave unknown values on Else.
 - Inspect existing sequences with `list_sequences` and `get_sequence`. Build a new inactive draft by describing the goal to `generate_sequence` (up to 10 emails) or cloning a gallery sequence with `create_sequence_from_example` (up to 12 emails).
 - Revise step copy and layout with `edit_sequence_emails`. Show the interactive flow diagram with `preview_sequence`; while a preview is open, call `get_view_state` to see what the user is looking at and `reload_view` after you edit it. Structural graph edits, trigger changes and sequence draft/version approvals are best done in the dashboard.
 - Before activating, run `simulate_sequence` and read its `warnings`, and run `check_email` on each email. Use the same sample contact across steps when you render or test.
