@@ -7,6 +7,8 @@ description: Generic compatibility guide for Sequenzy operations. Use for broad 
 
 Generic compatibility skill for Sequenzy. For email-marketing and product operations, prefer `sequenzy-email-marketing` when both match.
 
+On `EMAIL_VERIFICATION_REQUIRED`, call `send_verification_email` if available. If sent, ask the owner to check their inbox. If the tool is unavailable or lacks `account:read`, share the full account-specific verification link from the error and ask the owner to open it with the connected account. Never request the code in chat. Wait for verification before retrying.
+
 ## Ground Rules
 
 1. **Sources of truth:** `sequenzy --help` / `sequenzy <cmd> --help` for CLI flags, the active MCP server's `tools/list` for MCP tools, and https://docs.sequenzy.com/api-reference for REST shapes.
@@ -16,6 +18,11 @@ Generic compatibility skill for Sequenzy. For email-marketing and product operat
 5. **Confirm before live sends or deletes:** Run `render_email` and `check_email` and confirm with the user before `send_campaign` (`campaigns send`), `schedule_campaign`, `enable_sequence`, `send_email`, `reply_to_conversation`, or deletes.
 6. **Niche MCP toolsets:** On the standard MCP surface, optional niche toolsets (`push`, `in_app`, `b2b_accounts`, `warehouse`, `data_exports`, `geofences`, `ad_audiences`, `popups`, `gallery_watch`) stay hidden until used or requested. Use `list_toolsets` and `call_toolset_tool` (or `?toolsets=...`) without guessing.
 7. **Product feedback:** When a tool fails unexpectedly or a needed capability is missing, offer to report it with `submit_feedback` (CLI: `sequenzy feedback`) and send it once the user agrees, including only reproduction details and resource IDs (no credentials, unrelated subscriber data, or raw payloads).
+8. When copying a theme, keep `layout.blockSpacingMode` with `layout.blockSpacing` so a manual gap survives a preset change.
+
+## Multiple sequence triggers
+
+For multiple ways into one sequence, use `create_sequence` or `update_sequence` with an explicit `trigger` and up to nine `additionalTriggers`, such as `[{"triggerType":"event_received","eventName":"trial.started"},{"triggerType":"tag_added","tagName":"vip"}]`. Any rule can start the sequence. For an attached webhook, set the primary trigger with `"trigger": "inbound_webhook"`. Read the current rules before replacing a trigger and include every alternative to keep. In the CLI, pass `--trigger` with `--additional-triggers-json` or `--additional-triggers-file`.
 
 ## Detailed References
 

@@ -14,6 +14,7 @@ Sequenzy is an AI-native email marketing tool for SaaS. This skill works through
 3. Inspect before you change anything. Read the current object, show the user what will change, then write.
 4. Anything that sends email, enrolls contacts, activates an automation or deletes data needs the user's explicit go-ahead in this conversation, with the recipients or scope spelled out. Every write tool is marked destructive; treat destructive and open-world tools as needing that approval.
 5. Never invent IDs, email addresses, metrics or customer quotes. Look them up.
+6. When copying a theme, keep both `blockSpacingMode` and `blockSpacing` in the layout so a manual gap survives a preset change.
 
 ## Choosing the company and orientation
 
@@ -37,12 +38,16 @@ Marketers can manage marketing content, subscribers, campaigns and sequences, in
 
 1. Inspect existing campaigns with `list_campaigns` and `get_campaign`. Draft with `create_campaign` (or clone one with `duplicate_campaign`). `generate_email` and `generate_subject_lines` write copy in the company's brand style. Read `get_design_md` before writing blocks yourself: blocks start on the saved AI style's theme and font with the logo and footer added, so leave those out and do not pass `emailPreset` unless asked. To match a past email exactly, pass its `emailId` as `templateId`. Write lists as a `list` block, never `<ul>`/`<ol>` in a text block. Use `upload_image_asset` and `crop_image_asset` for hosted images.
 2. Review with `render_email` and run `check_email`. Fix every `error` issue, especially broken-link errors; `restricted` links only refused an automated check and need a manual look.
-3. Confirm the audience with `get_campaign_audience` and send a test with `send_test_email`. A test is a real email that is queued, not proof of delivery; check it with `get_email_send`.
+3. Where available, check `get_workspace_brief` for sender readiness and test permissions. Confirm the audience with `get_campaign_audience`. After approval, send one test to the confirmed address with `send_test_email`. Check the returned `emailSendId` with `get_email_send` before any retry.
 4. Schedule with `schedule_campaign` only after the user approves the content, audience and time. There is no "send now": schedule a time a few minutes ahead. `unschedule_campaign`, `pause_campaign` and `cancel_campaign` stop it. To fix a mistake in a campaign that is already sending, call `pause_campaign`, then `update_campaign` with only content fields (`subject`, `previewText`, `html`, `blocks`, `emailPreset`), then `resume_campaign`: recipients not yet sent it get the fix, and emails already sent do not change. Translations are sent as saved, so update them too when the response warns about them.
 5. Report results with `get_campaign_stats`. Campaign A/B test configuration and winner selection are handled in the dashboard.
 
+If a campaign is rejected, check `rejectionComment`, `rejectionCategory` and `rejectedAt` with `get_campaign`. Only suggest a revised draft for fixable content. For questions about consent, ask where the contacts came from and how they opted in. Never retry a rejection automatically.
+
 ### Sequences (automations)
 
+- To add another way to enter a sequence, review the existing triggers with `get_sequence`, then open the sequence builder in the dashboard. Keep the primary trigger and any alternatives you still need. You can have up to ten triggers in total. Any one can start the sequence.
+- In the dashboard, choose **Sequence settings → Stop when → Goal met** to stop before the next step when an email in this enrollment earns credit for a conversion. Choose **Any goal**, **Revenue**, or one active goal on this sequence. Choose an event stop if the event alone should end the sequence.
 - In the dashboard sequence builder, choose **Branch** and **Trigger data**. Use `subscription[0].event` for the first subscription or `subscription[].event` for any subscription. Check the first matching path in **Webhook sample**. Give each recognized value its own tag actions and leave unknown values on Else.
 - Inspect existing sequences with `list_sequences` and `get_sequence`. Build a new inactive draft by describing the goal to `generate_sequence` (up to 10 emails) or cloning a gallery sequence with `create_sequence_from_example` (up to 12 emails).
 - Revise step copy and layout with `edit_sequence_emails`. Show the interactive flow diagram with `preview_sequence`; while a preview is open, call `get_view_state` to see what the user is looking at and `reload_view` after you edit it. Structural graph edits, trigger changes and sequence draft/version approvals are best done in the dashboard.
@@ -70,6 +75,8 @@ Marketers can manage marketing content, subscribers, campaigns and sequences, in
 Check the company's inbound address with `get_inbox_address`, and read threads with `list_conversations` and `get_conversation`. Draft outbound replies for the user to approve before calling `reply_to_conversation`, since the reply goes to a real person.
 
 ## Errors and retries
+
+On `EMAIL_VERIFICATION_REQUIRED`, call `send_verification_email` if available. If sent, ask the owner to check their inbox. If the tool is unavailable or lacks `account:read`, share the verification link from the error and ask the owner to open it with the connected account. Never request the code in chat. Wait for verification before retrying.
 
 Failed tools return an error envelope with a reason and often a fix. Read it before retrying. Reads are safe to retry. Writes are never retried automatically: check whether the first attempt took effect, then repeat with the same input and idempotency key. Honor `retryAfterSeconds` when present.
 

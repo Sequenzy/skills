@@ -14,6 +14,7 @@ Sequenzy is an AI-native email marketing tool for SaaS. This skill works through
 3. Inspect before you change anything. Read the current object, show the user what will change, then write.
 4. Anything that sends email, enrolls contacts, activates an automation or deletes data needs the user's explicit go-ahead in this conversation, with the recipients or scope spelled out. Tools are annotated as read-only, destructive or open-world; treat destructive and open-world tools as needing that approval.
 5. Never invent IDs, email addresses, metrics or customer quotes. Look them up.
+6. When copying a theme, keep `layout.blockSpacingMode` with `layout.blockSpacing` so a manual gap survives a preset change.
 
 ## Choosing the company
 
@@ -37,14 +38,18 @@ Marketers can manage marketing content, subscribers, campaigns and sequences, in
 
 1. Draft with `create_campaign` (or `create_campaign_for_audience` for a selection the user already made). `generate_email` and `generate_subject_lines` write copy in the company's brand style. Read `get_design_md` before writing blocks yourself: blocks start on the saved AI style's theme and font with the logo and footer added, so leave those out and do not pass `emailPreset` unless asked. To match a past email exactly, pass its `emailId` as `templateId`. Write lists as a `list` block, never `<ul>`/`<ol>` in a text block.
 2. Review with `render_email` and run `check_email`. Fix every `error` issue, especially broken-link errors; `restricted` links only refused an automated check and need a manual look.
-3. Confirm the audience with `get_campaign_audience` and send a test with `send_test_email`. A test is a real email that is queued, not proof of delivery; check it with `get_email_send`.
+3. Where available, check `get_workspace_brief` for sender readiness and test permissions. Confirm the audience with `get_campaign_audience`. After approval, send one test to the confirmed address with `send_test_email`. Check the returned `emailSendId` with `get_email_send` before any retry.
 4. Schedule with `schedule_campaign` only after the user approves the content, audience and time. There is no "send now": schedule a time a few minutes ahead. `unschedule_campaign`, `pause_campaign` and `cancel_campaign` stop it. To fix a mistake in a campaign that is already sending, call `pause_campaign`, then `update_campaign` with only content fields (`subject`, `previewText`, `html`, `blocks`, `emailPreset`), then `resume_campaign`: recipients not yet sent it get the fix, and emails already sent do not change. Translations are sent as saved, so update them too when the response warns about them.
 5. Report results with `get_campaign_stats` and `get_link_click_stats`. To reuse a campaign's non-trivial audience rules (custom filters, combined lists/segments, or invertible exclusions), save them as a dynamic segment with `save_campaign_audience_as_segment`.
+
+If a campaign is rejected, check `rejectionComment`, `rejectionCategory` and `rejectedAt` with `get_campaign`. Only suggest a revised draft for fixable content. For questions about consent, ask where the contacts came from and how they opted in. Never retry a rejection automatically.
 
 Campaign A/B tests use the `*_ab_test*` tools. Select a winner or change a running test only when the user asks.
 
 ### Sequences (automations)
 
+- For multiple ways into one sequence, use `create_sequence` or `update_sequence` with an explicit `trigger` and up to nine `additionalTriggers`, such as `[{"triggerType":"event_received","eventName":"trial.started"},{"triggerType":"tag_added","tagName":"vip"}]`. Any rule can start the sequence. For an attached webhook, set the primary trigger with `"trigger": "inbound_webhook"`. Read the current rules before replacing a trigger and include every alternative to keep.
+- Use `stopCondition: { type: "goal_met", value: "any" }` with `create_sequence` or `update_sequence` to stop before the next step when an email in this enrollment earns credit for revenue or an active sequence goal. For revenue alone use `"default-revenue"`. For one custom goal, update the sequence with its active goal ID as `value`. Choose an event stop if the event alone should end the sequence.
 - In the sequence builder, use **Branch** with **Trigger data** to check a webhook field such as `subscription[0].event` or `subscription[].event` for any item. Check the first matching path in `get_sequence_inbound_webhook.conditionPreviews`. Give each recognized value its own tag actions and leave unknown values on Else. Use `{{event.subscription[0].plan}}` in Update Subscriber to save the plan.
 - Start from `list_sequence_templates` / `create_sequence_from_template`, create with `create_sequence`, or describe the goal to `generate_sequence`. Generated sequences hold at most 10 emails.
 - Propose reviewable sequence changes without mutating live using `get_sequence_definition` (with `includeIds: true`), `create_sequence_draft`, and `update_sequence_draft`, then share the returned `reviewUrl` so the user can visually compare flow, emails, and settings before applying. Only call `apply_sequence_draft` (without `dryRun`) or `restore_sequence_version` (`asDraft: false`) when explicitly asked. Inspect version history with `list_sequence_versions` and `get_sequence_version`.
@@ -73,6 +78,8 @@ Campaign A/B tests use the `*_ab_test*` tools. Select a winner or change a runni
 Read with `list_conversations` and `get_conversation`. Draft replies for the user to approve before calling `reply_to_conversation`, since the reply goes to a real person.
 
 ## Errors and retries
+
+On `EMAIL_VERIFICATION_REQUIRED`, call `send_verification_email` if available. If sent, ask the owner to check their inbox. If the tool is unavailable or lacks `account:read`, share the full account-specific verification link from the error and ask the owner to open it with the connected account. Never request the code in chat. Wait for verification before retrying.
 
 Failed tools return an error envelope with a reason and often a fix. Read it before retrying. Reads are safe to retry. Writes are never retried automatically: check whether the first attempt took effect, then repeat with the same input and idempotency key. Honor `retryAfterSeconds` when present.
 
