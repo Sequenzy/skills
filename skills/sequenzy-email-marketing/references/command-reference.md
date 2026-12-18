@@ -362,7 +362,7 @@ Behavior:
 - `--html-file -` reads piped UTF-8 HTML; generate one `--idempotency-key` per logical send and reuse it with unchanged input after an uncertain outcome
 - use either `--template` (a transactional API slug, cannot be combined with `--subject`) or `--html`/`--html-file` with a required `--subject`
 - `--email-type marketing` adds the standard unsubscribe footer and RFC 8058 one-click-unsubscribe headers; it supports one recipient only
-- `--reply-to` overrides the saved template or company Reply-To default
+- `--reply-to` overrides the saved template or company Reply-To default (single address or comma-separated list of up to 5 addresses, 255 characters total; API/MCP `replyTo` also accepts an array)
 - `--no-track-clicks` / `--no-track-opens` / `--no-track-replies` opt out of tracking for this send only; they cannot enable tracking the account has disabled
 - `--no-deliver` (API/MCP `deliver: false`) captures the send without delivering via SMTP (and any all-`*@sink.sequenzy.com` envelope is captured automatically across transactional, sequence, and double opt-in sends; free up to 500/day per workspace)
 - `--track-as <email-type>` groups repeated raw-HTML sends under one code-managed transactional email for delivery stats and analytics
@@ -389,7 +389,7 @@ Behavior:
 - Label-only edits preserve body/localizations and never send. Replacements are safe to retry for the same assignment; after an uncertain result, read the template to reconcile before retrying.
 - `list`: `GET /api/v1/transactional` with `--search`, `--status`, `--sort`, `--order`, and `--include-bots` filters
 - `get <slug>`: `GET /api/v1/transactional/:slug`
-- `create <name>`: `POST /api/v1/transactional`; provide exactly one of `--prompt`, HTML, or blocks; `--slug` sets the API slug used by `sequenzy send --template`
+- `create <name>`: `POST /api/v1/transactional`; provide exactly one of `--prompt`, HTML, or blocks; `--slug` sets the API slug used by `sequenzy send --template`. Prefer passing `blocks` or HTML directly when you already have the copy so template creation saves immediately instead of waiting on server-side `prompt` generation.
 - `update <slug>` is a partial update: only the fields you pass change; replacing the body takes HTML or blocks, not both; `--no-enabled` stops sends while keeping the template and its stats
 - `delete <slug>` frees the slug for reuse and stops further sends; past deliveries and stats are kept; requires the `transactional:delete` scope
 - `sequenzy transactional widgets preferences-token <email>` generates a subscription preferences iframe token
@@ -1019,6 +1019,7 @@ Caveats:
 
 - CLI sequence creation supports either AI `--goal` mode or explicit `--steps-json` / `--steps-file` mode
 - explicit create steps can include `{ "type": "create_discount" }`; emails after that action can reference `{{discount.code}}`, `{{discount.percentOff}}`, and related `discount.*` merge tags
+- explicit create and insert steps can include `{ "type": "send_notification", "subject": "...", "body": "...", "notifyAdmins": true, "recipients": ["max@site.com"] }` (`nodeType: "action_notify"`) to email workspace admins, workspace members, or non-member teammates sharing a verified team work domain or verified sending domain (max 10 explicit recipients per step, 50 notifications per workspace per UTC day)
 - discount action sequences require a connected Stripe integration before activation
 - `--email-count` is only meaningful with `--goal`
 - `--email-count` accepts 1 to 10 generated emails
@@ -1269,9 +1270,9 @@ sequenzy inbound-webhooks delete iwh_123 --yes
 Behavior:
 
 - `inbound-webhooks list`: `GET /api/v1/inbound-webhooks` (`webhooks:read`; returns masked `secretPrefix` only, never the full secret URL)
-- `inbound-webhooks create`: `POST /api/v1/inbound-webhooks` (`webhooks:write`) to create a standalone workspace webhook URL that turns incoming payloads into Sequenzy contacts and events (pass `--opt-in-mode confirmed` to skip workspace double opt-in for brand-new contacts while leaving existing unsubscribed/bounced contacts suppressed)
+- `inbound-webhooks create`: `POST /api/v1/inbound-webhooks` (`webhooks:write`) to create a standalone workspace webhook URL that turns incoming payloads into Sequenzy contacts and events (pass `--opt-in-mode confirmed` to skip workspace double opt-in, or `--opt-in-mode not_subscribed` to add brand-new contacts as `not_subscribed` without sending confirmation emails or subscribing them; existing contacts keep their status)
 - `inbound-webhooks get <id>`: `GET /api/v1/inbound-webhooks/:id` (`webhooks:write`; returns the full ingest URL, field mapping, sample payload, and attached sequence)
-- `inbound-webhooks update <id>`: `PATCH /api/v1/inbound-webhooks/:id` (`webhooks:write`; supports `--name`, `--event-name` for standalone webhooks, `--enable`/`--pause`, `--opt-in-mode default|confirmed`, `--mapping-json`/`--clear-mapping`, `--sample-json`/`--clear-sample`). Paused webhooks answer HTTP 200 `{ success: false, skipped: "webhook_paused" }` so external senders do not retry-storm
+- `inbound-webhooks update <id>`: `PATCH /api/v1/inbound-webhooks/:id` (`webhooks:write`; supports `--name`, `--event-name` for standalone webhooks, `--enable`/`--pause`, `--opt-in-mode default|confirmed|not_subscribed`, `--mapping-json`/`--clear-mapping`, `--sample-json`/`--clear-sample`). Paused webhooks answer HTTP 200 `{ success: false, skipped: "webhook_paused" }` so external senders do not retry-storm
 - `inbound-webhooks rotate-secret <id>`: `POST /api/v1/inbound-webhooks/:id/rotate-secret` (`webhooks:write`)
 - `inbound-webhooks detach <id>`: `POST /api/v1/inbound-webhooks/:id/detach` (`webhooks:write` + `sequences:write`; detaches an attached webhook to standalone while converting the host sequence trigger to `event_received`)
 - `inbound-webhooks deliveries <id>`: `GET /api/v1/inbound-webhooks/:id/deliveries` (`webhooks:read`; lists 14-day diagnostic delivery logs with optional `--limit` and `--status`)
