@@ -90,9 +90,14 @@ remove it with `tracking domain remove --yes` or `remove_tracking_domain` only
 after the user confirms: links and images in emails already sent through it
 stop working.
 Changing it keeps those links working while the old CNAME stays.
-`websites configure` and `configure_sending_domain` are deprecated.
+The `--tracking-prefix` / `trackingPrefix` option of `websites configure` and
+`configure_sending_domain` is deprecated.
 If your custom domain is verified and `active` is false, links use shared
 routing. You do not need to change the CNAME.
+
+To show the DNS records of a sending domain, use
+`website.dnsRecords.records`: every record to publish, in one list. The fields
+below hold the same records in older shapes.
 
 New sending domains publish their bounce subdomain as one CNAME
 (`website.bounceRecords.cnameRecord`, the `Bounce:` line in the CLI), which
@@ -106,6 +111,12 @@ When `dnsRecords.platformDnsRecords` is present (domains added from October
 on domains added October 14, 2026, `srp` on some domains added October 15, 2026). Publish all of them; only entries with
 `required: true` block verification, and that return-path CNAME, once it
 resolves, aligns SPF on every email.
+
+When a workspace sends for several brands, give each domain its own reply
+address: `websites configure <domain> --reply-to <email>` or
+`configure_sending_domain` with `replyTo`. On Send Email API requests, pass
+`strictFrom: true` so an email never falls back to another brand's From or
+inherited Reply-To address.
 
 Use `sequenzy websites add <domain>`, `websites check <domain>`, and
 `websites verify <domain>` for sending-domain setup and verification. MCP

@@ -65,7 +65,7 @@ Campaign A/B tests use the `*_ab_test*` tools. Select a winner or change a runni
 
 ### Sending setup and deliverability
 
-- `list_websites` and `check_website` show sending-domain status; `verify_sending_domain` runs a fresh DNS check. DNS verification and readiness to send are separate outcomes.
+- `list_websites` and `check_website` show sending-domain status; `verify_sending_domain` runs a fresh DNS check and `remove_sending_domain` permanently removes a custom domain. DNS verification and readiness to send are separate outcomes.
 - Relay DNS records exactly as returned. Do not suggest removing records unless the tool result says they are no longer needed.
 - `get_sending_status` explains a paused account; resume only when the user asks and the cause is resolved.
 
