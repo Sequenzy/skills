@@ -479,7 +479,7 @@ sequenzy lists delete list_123 --yes
 
 Behavior:
 
-- `lists list`: `GET /api/v1/lists`
+- `lists list`: `GET /api/v1/lists`; when counting is slow or fails, counts are the last known ones (`approximate: true` with `countedAt`) or `null` with `countUnavailable: true`, which means unknown, never an empty list
 - `lists create`: `POST /api/v1/lists`
 - create body shape is `{ name, description, isPrivate, allowMemberUnsubscribe, unsubscribeListOnly }`
 - `lists update`: `PATCH /api/v1/lists/:listId` with at least one of `--name`, `--description`, `--private`, `--no-private`, `--allow-member-unsubscribe`, `--no-allow-member-unsubscribe`, `--unsubscribe-list-only`, or `--no-unsubscribe-list-only`

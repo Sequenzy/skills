@@ -7,7 +7,7 @@ description: Generic compatibility guide for Sequenzy operations. Use for broad 
 
 Generic compatibility skill for Sequenzy. For email-marketing and product operations, prefer `sequenzy-email-marketing` when both match.
 
-On `EMAIL_VERIFICATION_REQUIRED`, call `send_verification_email` if available. If sent, ask the owner to check their inbox. If the tool is unavailable or lacks `account:read`, share the full account-specific verification link from the error and ask the owner to open it with the connected account. Never request the code in chat. Wait for verification before retrying.
+On `EMAIL_VERIFICATION_REQUIRED`, call `send_verification_email` if available. If sent, ask the owner to check their inbox. If the tool is unavailable or lacks `account:read`, share the full account-specific verification link from the error and ask the owner to open it with the connected account. Never request the code in chat. Wait for verification before retrying. The Muse connector emails the link itself when a call is blocked, so follow the error instead of requesting a second link. Before verification, `send_email` with direct content (no `templateId`) and campaign or sequence tests to the owner's own address still work, five in total, one recipient each.
 
 ## Ground Rules
 
