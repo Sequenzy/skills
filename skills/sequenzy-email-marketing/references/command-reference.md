@@ -255,6 +255,7 @@ Behavior:
 
 - sends `GET /api/v1/subscribers/:email`
 - returns the full subscriber profile, including list memberships, sequence enrollments, email stats, and recent activity
+- `analyticsUnavailable: true` means the email stats and activity could not be read: treat the `null` stats and empty activity as unknown, never as no activity, and retry later
 - `--external-id <id>` looks the subscriber up by customer-owned ID; `--include-bots` includes bot/scanner engagement in the stats
 - supports `--company` and `--json`
 
@@ -387,7 +388,7 @@ Behavior:
 - Transactional labels: create/update accept `--label <names...>`; update accepts `--clear-labels` (mutually exclusive with `--label`). List accepts `--label` and matches any supplied name alongside search/status. Human and JSON output show labels.
 - API/MCP use `labels: string[]` for creation/replacement and `labels: []` to clear. Omit to preserve on update. Names are trimmed/deduplicated, non-empty, at most 255 characters; missing company labels are created. Null is invalid. API list uses repeated exact-name `label` query parameters (commas are literal, unlike campaign list shorthand); MCP list uses `labels`. Get/list expose names.
 - Label-only edits preserve body/localizations and never send. Replacements are safe to retry for the same assignment; after an uncertain result, read the template to reconcile before retrying.
-- `list`: `GET /api/v1/transactional` with `--search`, `--status`, `--sort`, `--order`, and `--include-bots` filters
+- `list`: `GET /api/v1/transactional` with `--search`, `--status`, `--sort`, `--order`, and `--include-bots` filters; a template with `statsUnavailable: true` has unknown stats (its zeros are not real) and the list falls back to date order, so retry later
 - `get <slug>`: `GET /api/v1/transactional/:slug`
 - `create <name>`: `POST /api/v1/transactional`; provide exactly one of `--prompt`, HTML, or blocks; `--slug` sets the API slug used by `sequenzy send --template`. Prefer passing `blocks` or HTML directly when you already have the copy so template creation saves immediately instead of waiting on server-side `prompt` generation.
 - `update <slug>` is a partial update: only the fields you pass change; replacing the body takes HTML or blocks, not both; `--no-enabled` stops sends while keeping the template and its stats
@@ -797,6 +798,7 @@ Caveats:
 - create and update also take `--preview-text` / `--preheader-text` for the inbox preview line and `--tracking-code` for a campaign UTM code
 - create `--status sent` with `--sent-at` archives an already-sent campaign (for migrations); it does not send email or create per-recipient delivery history
 - create can save the audience on the draft with `--segment <id>`, `--target-lists-json`, or `--target-lists-file`; `--segment` and the target list flags are mutually exclusive, and omitting all of them leaves targeting unset
+- `filtered` audiences take `{id, field, operator, value}` filters with the same operators per field as segments, e.g. `{"type":"filtered","filters":[{"id":"f1","field":"tag","operator":"contains","value":"vip"}]}` (exact tag match); a pair the field does not support, such as `firstName` with `is`, returns 400 with the valid operators, so fix the filter instead of dropping it
 - `campaigns create` and `campaigns get` print the saved audience on the `Audience` line and return it as `targetLists` with `--json`
 - target list examples: `{"type":"all"}`, `{"type":"lists","listIds":["list_123"]}`, `{"type":"segment","segmentId":"seg_123"}`, `{"type":"rules","includeJoinOperator":"and","include":[{"type":"lists","listIds":["list_123"]},{"type":"segments","segmentIds":["seg_123"]}]}` (`includeJoinOperator` defaults to `"or"` when omitted; use `"and"` to require matching every include rule)
 - update supports `name`, `subject`, `html`, `blocks`, replacement labels with `--label <labels...>`, `--reply-to`, and `--reply-profile`
