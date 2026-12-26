@@ -406,7 +406,7 @@ sequenzy campaigns resume camp_123 --spread-over-hours 6
 
 Decide between cancel, pause, and resume:
 
-- use `cancel` when the send should not continue at all; it is permanent and works from scheduled, sending, paused, waiting-approval, and rejected statuses
+- use `cancel` when the send should not continue at all; it is permanent and works from scheduled, sending, paused, waiting-approval, waiting-reply, and rejected statuses
 - use `pause` when the user wants to stop a send temporarily and may continue it; it only works while the campaign is in sending status
 - use `resume` to continue a paused campaign, optionally spreading the remaining delivery with `--spread-over-hours` (1-72)
 - when a campaign is already sending with a mistake in it (wrong link, typo), do not cancel and rebuild it: `pause`, fix the content with `campaigns update` (content flags only: subject, preview text, HTML or blocks, email preset), then `resume`. Recipients not yet sent the campaign get the fix; emails already sent stay as they were. Tell the user how many were already sent (`sequenzy stats --campaign <id>`) because those keep the mistake, and update any translations before resuming

@@ -294,6 +294,7 @@ Behavior:
 - `--opt-in-mode default|confirmed|double_opt_in` sets email consent; use `confirmed` only when the contacts already gave verified consent. A repeat double opt-in request for an unconfirmed contact sends a new confirmation only when the last one went out at least 24 hours ago, up to three per address, and never after it unsubscribed or complained; otherwise it returns `optIn.emailQueued: false`, so do not retry to "resend" it sooner
 - imports run asynchronously; poll the returned ID with `subscribers import-status` (`GET /api/v1/subscribers/imports/:importId`). A completed import can still contain failed rows - inspect failed counts and the `--json` reason maps
 - an import whose list has too many addresses that don't exist or look risky gets `listQuality` (`status: needs_cleaning`, `issues`, `message`, `cleaningUrl`). Rows are imported only after the list check (usually under a minute); a list that needs cleaning imports nothing (rows skipped as `list_needs_cleaning`): relay the message and suggest cleaning the list (Bouncer) and importing it again. `listQuality` is null otherwise
+- `inReview` above 0 in a sequence's `importReview` counts means that many contacts wait for a short Sequenzy review before a sequence email; they continue automatically once it is approved, so do not import or enroll them again. Contacts counted as `declined` do not get the email unless it is changed
 - MCP parity: `create_subscriber_import`, `get_subscriber_import`, and `preview_subscriber_sequences`
 
 ### Notes
@@ -821,7 +822,7 @@ Caveats:
 - to fix a mistake in a campaign that is already sending (wrong link, typo): `campaigns pause`, `campaigns update` with the corrected content, `campaigns resume`. Recipients not yet sent the campaign get the updated email; emails already sent do not change and nobody is sent it twice. A paused campaign with an A/B test cannot be edited. Translations are sent as saved: the response `warnings` name them, so update each before resuming. An update that races a resume returns 409 and saves nothing; once the campaign is sending again it returns the usual 400
 - campaigns in any other status (`sending`, `scheduled`, `sent`, ...) cannot be updated; unschedule a scheduled campaign first
 - use `campaigns send <id> --yes` (MCP `send_campaign`) for immediate send on drafts or campaigns scheduled more than 60s out, only after explicit user confirmation; use `campaigns schedule` (`schedule_campaign`) for future or recurring sends
-- `cancel` works from scheduled, sending, paused, waiting_approval, and rejected statuses; it shows no confirmation prompt so a bad send can be stopped fast
+- `cancel` works from scheduled, sending, paused, waiting_approval, waiting_reply, and rejected statuses; it shows no confirmation prompt so a bad send can be stopped fast
 - `pause` only works on a campaign in sending status; `resume` only works on a paused campaign
 - `resume --spread-over-hours` accepts integers from 1 to 72 to spread the remaining delivery
 - `delete` is blocked while the campaign is sending, scheduled, or paused; cancel it first
