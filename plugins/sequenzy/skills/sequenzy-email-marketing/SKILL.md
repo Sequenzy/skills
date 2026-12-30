@@ -97,6 +97,14 @@ When you create, change or schedule something the user may want to review, share
 
 Campaign A/B tests, sequence graph edits, integrations, team invitations, billing and other account administration are best done in the dashboard; point the user there.
 
+## Workspace single sign-on
+
+Use `get_app_urls` for the workspace's Team settings. Have the administrator enter provider credentials and test sign-in there. Keep secrets and assertions out of chat. Have the owner stage and test a replacement credential before switching. Only the owner can rotate credentials, require SSO, make it optional or remove a provider. Requiring SSO blocks member personal keys for that workspace.
+
+## Waffo Pancake
+
+Have an owner or admin connect the store ID under Settings → Integrations. Add the endpoint in Waffo Settings → Webhooks. Test events appear in Activity. Live events can start payment, renewal and refund sequences. After disconnecting, remove the webhook in Waffo.
+
 ## Salesforce CRM
 
 Direct an owner or admin to Settings → Integrations → Salesforce to authorize the connection and configure sync. Confirm the Campaign scope, mappings, automations and sales tasks before they enable sync. The first import applies opt-outs and mapped field writes. Only select an opt-in checkbox if the user confirms it records marketing permission for new contacts. Opt-outs win.
