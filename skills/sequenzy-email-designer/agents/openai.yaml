@@ -1,0 +1,12 @@
+interface:
+  display_name: "Email Designer by Sequenzy"
+  short_description: "Design and edit HTML email in chat, then check the draft"
+  default_prompt: "Use $sequenzy-email-designer to create a two-section newsletter for a coffee roaster."
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "sequenzy-email-designer"
+      description: "Public Email Designer server"
+      transport: "streamable_http"
+      url: "https://api.sequenzy.com/mcp/email-designer"

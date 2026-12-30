@@ -1,0 +1,12 @@
+interface:
+  display_name: "Email Examples by Sequenzy"
+  short_description: "Find real emails and remix a message or sequence step"
+  default_prompt: "Use $sequenzy-email-examples to find a welcome email and remix it for a coffee roaster."
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "sequenzy-email-examples"
+      description: "Public Email Examples server"
+      transport: "streamable_http"
+      url: "https://api.sequenzy.com/mcp/email-examples"

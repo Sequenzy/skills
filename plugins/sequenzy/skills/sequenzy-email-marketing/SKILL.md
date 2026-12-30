@@ -47,6 +47,8 @@ If a campaign is rejected, check `rejectionComment`, `rejectionCategory` and `re
 
 ### Sequences (automations)
 
+- In **Sequence settings → Advanced**, enable the sequence unsubscribe link and set an optional HTTPS thank-you page. In the email footer choose **Position → Above links** for its own line. Keep the regular unsubscribe link.
+
 - To add another way to enter a sequence, review the existing triggers with `get_sequence`, then open the sequence builder in the dashboard. Keep the primary trigger and any alternatives you still need. You can have up to ten triggers in total. Any one can start the sequence.
 - In the dashboard, choose **Sequence settings → Stop when → Goal met** to stop before the next step when an email in this enrollment earns credit for a conversion. Choose **Any goal**, **Revenue**, or one active goal on this sequence. Choose an event stop if the event alone should end the sequence.
 - In the dashboard sequence builder, choose **Branch** and **Trigger data**. Use `subscription[0].event` for the first subscription or `subscription[].event` for any subscription. Check the first matching path in **Webhook sample**. Give each recognized value its own tag actions and leave unknown values on Else.
@@ -73,7 +75,15 @@ If a campaign is rejected, check `rejectionComment`, `rejectionCategory` and `re
 
 ### Inbox
 
-Check the company's inbound address with `get_inbox_address`, and read threads with `list_conversations` and `get_conversation`. Draft outbound replies for the user to approve before calling `reply_to_conversation`, since the reply goes to a real person.
+Check the company's inbound address with `get_inbox_address`. When the user wants an address that receives email, check `list_inboxes`, then call `create_inbox` and give them the returned address. To delete one, point them to the Inbox page. Read threads with `list_conversations` and `get_conversation`. Draft outbound replies for the user to approve before calling `reply_to_conversation`, since the reply goes to a real person.
+
+## Signup blocklist
+
+For workspace-wide restrictions, direct the user to Settings → Tracking → Signup blocklist. The dashboard can block public signups and skip marketing emails by domain (including subdomains) or known country. These settings are unavailable through this connector.
+
+## Adobe Marketo Engage migration
+
+Direct the owner to Home → Start migration → Adobe Marketo Engage in Sequenzy. Never request credentials in chat. Ask them to include an all-people static list with opt-outs, review supported groups and skipped items, and explicitly approve the import. Keep campaigns and sequences in drafts. Review unmapped logic against an expanded Engagement Map before cutover.
 
 ## Errors and retries
 
@@ -86,3 +96,11 @@ Failed tools return an error envelope with a reason and often a fix. Read it bef
 When you create, change or schedule something the user may want to review, share the dashboard link returned by the tool (`previewUrl` or `appUrls`), or call `get_app_urls` to build links to the campaign editor, review page, sequence editor, email editor or settings tabs (`domain`, `tracking`, `integrations`, `goals` and `team`).
 
 Campaign A/B tests, sequence graph edits, integrations, team invitations, billing and other account administration are best done in the dashboard; point the user there.
+
+## Salesforce CRM
+
+Direct an owner or admin to Settings → Integrations → Salesforce to authorize the connection and configure sync. Confirm the Campaign scope, mappings, automations and sales tasks before they enable sync. The first import applies opt-outs and mapped field writes. Only select an opt-in checkbox if the user confirms it records marketing permission for new contacts. Opt-outs win.
+
+## Lead scoring
+
+Use `create_segment` with a `leadScore` filter, for example `gte` with `"40"`, to group contacts by score. Check the matching contacts before using the segment in a sequence. For scoring rules and qualification actions, direct an owner or admin to Settings → Lead scoring to review the suggested preset. Confirm each destination before enabling messages.
