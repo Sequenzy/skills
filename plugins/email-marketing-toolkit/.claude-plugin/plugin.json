@@ -1,0 +1,20 @@
+{
+  "name": "email-marketing-toolkit",
+  "displayName": "Email Marketing Toolkit by Sequenzy",
+  "version": "1.0.0",
+  "description": "Explore real brand emails, plan onboarding sequences, design responsive newsletters and check drafts in chat. No Sequenzy account required.",
+  "author": {
+    "name": "Sequenzy",
+    "email": "support@sequenzy.com",
+    "url": "https://www.sequenzy.com"
+  },
+  "homepage": "https://www.sequenzy.com",
+  "repository": "https://github.com/Sequenzy/skills",
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://www.sequenzy.com/privacy",
+  "termsOfServiceUrl": "https://www.sequenzy.com/terms",
+  "supportUrl": "https://www.sequenzy.com/contact",
+  "documentationUrl": "https://docs.sequenzy.com/concepts/mcp",
+  "keywords": ["email-design", "email-examples", "newsletter", "onboarding", "email-marketing"]
+}

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "sequenzy-email-designer": {
+      "type": "http",
+      "url": "https://api.sequenzy.com/mcp/email-designer"
+    },
+    "sequenzy-email-examples": {
+      "type": "http",
+      "url": "https://api.sequenzy.com/mcp/email-examples"
+    }
+  }
+}
