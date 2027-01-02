@@ -1412,6 +1412,7 @@ Behavior:
 - `--store-content off` (MCP: `emailContentStorageEnabled: false`) keeps no rendered body once an email is sent, stores the email's name in place of its subject, and stores no IP address, user agent or country for opens and clicks; view-in-browser links stop working
 - tracking updates are partial (omitted flags keep current values) and apply to emails sent afterwards; UTM templates support placeholders such as `{{email.subject}}` and `{{link.text}}`
 - `--double-opt-in on` makes new contacts start pending until they confirm; it needs a sender profile and provisions the confirmation email automatically; existing active contacts are unaffected
+- `--double-opt-in-one-click on|off` (MCP `doubleOptInOneClick`) allows confirmation on the email click in supported browsers. Off by default. Some email scanners may confirm automatically. This applies to existing valid links too.
 - `--double-opt-in-redirect-url <url>` (MCP: `doubleOptInRedirectUrl`) sends subscribers to the company's own page after they confirm; an empty string (MCP: `null`) clears it and keeps them on the branded confirmation page. Its query string may use the merge tags `{{EMAIL}}`, `{{FIRST_NAME}}`, `{{LAST_NAME}}`, `{{SUBSCRIBER_ID}}`, `{{LISTS}}` and `{{TAGS}}` (`{{LISTS}}` is the names of the public lists the signup joins, `{{TAGS}}` the tags it applied, both comma-separated): they are filled with the confirming subscriber's URL-encoded values at redirect time and are empty when unknown. Only those six are filled, and only in the query string; quote the URL in a shell
 - reply tracking is set with `sequenzy companies update`; the company tracking domain is managed with `sequenzy tracking domain`
 - MCP parity: `list_sender_profiles`, `update_sender_profile`, `get_tracking_settings`, and `update_tracking_settings`
@@ -1427,9 +1428,10 @@ sequenzy shopify settings update --browse-abandonment on --price-drop on --price
 Behavior:
 
 - `GET`/`PATCH /api/v1/shopify/automation-settings`; requires a connected Shopify integration, and `get` shows effective values (platform defaults apply until the store overrides them)
-- browse abandonment emails shoppers who viewed a product but didn't buy; cart abandonment fires `ecommerce.cart_abandoned` with the full cart after inactivity; price drop alerts recent viewers when a product's price falls
+- browse abandonment emails shoppers who viewed a product but didn't buy; cart abandonment fires `ecommerce.cart_abandoned` with the full cart after inactivity; price drop fires `ecommerce.price_drop` for recent viewers when a product's price falls
 - each family has delay/cooldown/threshold flags plus a `--reset-*` flag to return to defaults; updates are partial
-- if no sequence handles `ecommerce.price_drop`, Sequenzy sends a default price-drop email to active subscribers
+- a store that never chose fires `ecommerce.price_drop` and starts sequences, but sends no email by itself (`priceDrop.defaultEmailEnabled: false`)
+- `--price-drop on` or `--price-drop-default-email on` also emails active subscribers a built-in message when no sequence handles the event; both also restart price-drop sequences on a store that had price drops off, so only use them when the user asks. `--price-drop-default-email off` keeps the events; `--price-drop off` stops both
 - MCP parity: `get_shopify_automation_settings` and `update_shopify_automation_settings`
 
 ## SMS

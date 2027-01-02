@@ -49,6 +49,10 @@ On `EMAIL_VERIFICATION_REQUIRED`, call `send_verification_email` if available. I
 
 When a Sequenzy tool fails unexpectedly or a workflow the user needs is missing, offer to report it to the Sequenzy team with `submit_feedback` (CLI: `sequenzy feedback`) and send it only after the user agrees. Before sending, disclose that the message goes to the Sequenzy team via Telegram and automatically includes their company name/ID and account email for attribution. Pass `message`, `source`, optional `category`/`context`, and only the reproduction details needed to investigate (`userIntent`, `toolCalls`, `expected`, `actual`, `resourceIds`); omit credentials, unrelated subscriber data, message content, and raw API payloads. (`submit_feedback` is available on the standard MCP surface and CLI, not on reviewed directory profiles.)
 
+## One-click confirmation
+
+Read `consent.doubleOptInOneClick` with `get_tracking_settings`. Set `doubleOptInOneClick` with `update_tracking_settings` only when requested. It affects all valid confirmation links, including previously sent emails. Some scanners may confirm automatically. The default (`false`) requires a second click.
+
 ## Signup blocklist
 
 Read `consent` with `get_tracking_settings` before using `update_tracking_settings`. Each supplied list replaces its previous values. Preserve existing entries when adding domains to `blockedSignupDomains` or two-letter country codes to `blockedSignupCountries`. Use `[]` to clear one list. Matches stop public signups and skip marketing emails. Subdomains match too. Unknown countries pass. For the CLI, read `sequenzy tracking settings` and use `sequenzy tracking update --blocked-signup-domains example.com --blocked-signup-countries CA,NZ`. An empty string clears that list.

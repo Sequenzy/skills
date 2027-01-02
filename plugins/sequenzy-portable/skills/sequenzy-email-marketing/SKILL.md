@@ -80,6 +80,10 @@ For sequence-only opt-outs, use `showSequenceUnsubscribeLink: true` and an optio
 
 When the user wants an address that receives email, check `list_inboxes`, then call `create_inbox` and give them the returned address. `delete_inbox` drops new mail to an address, so confirm first. Read with `list_conversations` and `get_conversation`. Draft replies for the user to approve before calling `reply_to_conversation`, since the reply goes to a real person.
 
+## One-click confirmation
+
+Read `consent.doubleOptInOneClick` with `get_tracking_settings`. Set `doubleOptInOneClick` with `update_tracking_settings` only when requested. It affects all valid confirmation links, including previously sent emails. Some scanners may confirm automatically. The default (`false`) requires a second click.
+
 ## Signup blocklist
 
 Read `consent` with `get_tracking_settings` before using `update_tracking_settings`. Each supplied list replaces its previous values. Preserve existing entries when adding domains to `blockedSignupDomains` or two-letter country codes to `blockedSignupCountries`. Use `[]` to clear one list. Matches stop public signups and skip marketing emails. Subdomains match too. Unknown countries pass.

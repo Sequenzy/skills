@@ -79,6 +79,8 @@ Check the company's inbound address with `get_inbox_address`. When the user want
 
 ## Signup blocklist
 
+For one-click confirmation, direct the user to Settings → Tracking → Double opt-in. The default second click helps prevent scanner confirmations. Changing this option affects existing valid links too.
+
 For workspace-wide restrictions, direct the user to Settings → Tracking → Signup blocklist. The dashboard can block public signups and skip marketing emails by domain (including subdomains) or known country. These settings are unavailable through this connector.
 
 ## Adobe Marketo Engage migration
